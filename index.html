@@ -1414,17 +1414,14 @@ function buildLevelMap(){
   var ct = xTexCeiling(); ct.repeat.set(25, 25);
   // Loft floor: a U-shaped plate with the stairwell notch (x 12.5..17.5, z -15..-3) cut out so the
   // stairs rise through it instead of the floor slicing across the treads.
-  var loftTex=floorTex.clone(); loftTex.needsUpdate=true; loftTex.repeat.set(.5,.5);
-  var loftShape=new THREE.Shape();
-  // Loft footprint = world x 3..27, z -27..-3. The mesh is rotated -90deg about X, which maps shape-y to world -z,
-  // so the shape coordinates below use +y. (With -y the plate landed at z +3..+27, leaving the real loft with no floor.)
-  // Correct the loft footprint to match its perimeter walls (x=3..27, z=-27..-3).
-  // The previous positive-z polygon left the entire enclosed archive floating over a void.
-  [[3,27],[27,27],[27,3],[17.5,3],[17.5,15],[12.5,15],[12.5,3],[3,3]].forEach(function(pt,i){ if(i===0) loftShape.moveTo(pt[0],pt[1]); else loftShape.lineTo(pt[0],pt[1]); });
-  // Close the concave outline directly at its first point. Extending it to z=3
-  // created an unintended triangular strip and made the loft footprint inconsistent.
-  var upperFloor=new THREE.Mesh(new THREE.ShapeGeometry(loftShape),new THREE.MeshStandardMaterial({map:loftTex,roughness:.92,side:THREE.DoubleSide}));
-  upperFloor.rotation.x=-Math.PI/2; upperFloor.position.y=7.2; upperFloor.receiveShadow=true; scene.add(upperFloor);
+  // Loft floor built from three solid slabs (no rotated ShapeGeometry), top surface at y=7.2.
+  // West x3..12.5, east x17.5..27, north strip x12.5..17.5 z-27..-15 ; the stairwell notch stays open.
+  [[3,12.5,-27,-3],[17.5,27,-27,-3],[12.5,17.5,-27,-15]].forEach(function(r){
+    var sw=r[1]-r[0], sd=r[3]-r[2];
+    var st=floorTex.clone(); st.wrapS=st.wrapT=THREE.RepeatWrapping; st.repeat.set(sw/5.4,sd/5.4); st.needsUpdate=true;
+    var slab=new THREE.Mesh(new THREE.BoxGeometry(sw,0.4,sd),new THREE.MeshStandardMaterial({map:st,bumpMap:st,bumpScale:2.2,roughness:0.42,metalness:0.18}));
+    slab.position.set((r[0]+r[1])/2,7.0,(r[2]+r[3])/2); slab.receiveShadow=true; scene.add(slab);
+  });
   // Enclose the second-floor archive with real wall colliders. The stairway rises into the room,
   // so the entrance stays clear and no staircase is placed across a doorway.
   var upperWallMat=wallMat(24,3.6);
@@ -2943,7 +2940,7 @@ function updatePlayer(delta){
   }
   if (gameStarted && !isTerminalOpen) {
     camera.rotation.y += ((turnL ? 1 : 0) - (turnR ? 1 : 0)) * 2.0 * delta;
-    camera.rotation.x = Math.max(-1.2, Math.min(1.2, camera.rotation.x + ((lookU ? 1 : 0) - (lookD ? 1 : 0)) * 1.5 * delta));
+    camera.rotation.x = Math.max(-1.5, Math.min(1.5, camera.rotation.x + ((lookU ? 1 : 0) - (lookD ? 1 : 0)) * 1.5 * delta));
   }
 
   playerVelocityY += GRAVITY * delta; camera.position.y += playerVelocityY * delta;
@@ -3603,7 +3600,7 @@ function setupMobileControls(){
   var canvasArea=document.getElementById('canvas-container');
   if(canvasArea){
     canvasArea.addEventListener('pointerdown',function(e){if(!document.body.classList.contains('touch-device')||e.pointerType!=='touch'||!gameStarted||isPaused||isNoteOpen||isTerminalOpen)return;touchLookPointer=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;try{canvasArea.setPointerCapture(e.pointerId);}catch(err){}});
-    canvasArea.addEventListener('pointermove',function(e){if(e.pointerId!==touchLookPointer||!camera)return;e.preventDefault();var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;camera.rotation.y-=dx*.0055*settings.sens;camera.rotation.x-=dy*.0055*settings.sens*(settings.invertY?-1:1);camera.rotation.x=Math.max(-1.50,Math.min(1.50,camera.rotation.x));});
+    canvasArea.addEventListener('pointermove',function(e){if(e.pointerId!==touchLookPointer||!camera)return;e.preventDefault();var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;camera.rotation.y-=dx*.009*settings.sens;camera.rotation.x-=dy*.009*settings.sens*(settings.invertY?-1:1);camera.rotation.x=Math.max(-1.50,Math.min(1.50,camera.rotation.x));});
     var stopLook=function(e){if(!e||e.pointerId===touchLookPointer)touchLookPointer=null;};canvasArea.addEventListener('pointerup',stopLook);canvasArea.addEventListener('pointercancel',stopLook);canvasArea.addEventListener('lostpointercapture',stopLook);
   }
   window.addEventListener('blur',function(){if(document.body.classList.contains('touch-device')){moveForward=moveBackward=moveLeft=moveRight=false;isSprinting=false;isCranking=false;}});
