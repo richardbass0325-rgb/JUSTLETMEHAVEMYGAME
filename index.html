@@ -805,6 +805,7 @@ var isVaulting = false, vaultProgress = 0, vaultStartPos, vaultEndPos;
 var playerVelocityY = 0, isGrounded = true;
 var GRAVITY = -22.0, JUMP_STRENGTH = 7.5;
 var STAND_HEIGHT = 1.65, CROUCH_HEIGHT = 0.85;
+var mouseEdgeX = 0, mouseEdgeY = 0;
 var velocity = new THREE.Vector3(), direction = new THREE.Vector3();
 var prevTime = performance.now();
 var settings = { sens: 1, vol: 1, fov: 75, bright: 1.25, invertY: false };
@@ -2450,6 +2451,11 @@ function setupControls(){
   document.addEventListener('visibilitychange', function(){ if(document.hidden) clearMovementInput(); });
   window.addEventListener('pagehide', clearMovementInput);
   document.addEventListener('pointerlockchange', function(){ if(!document.pointerLockElement) clearMovementInput(); });
+  document.addEventListener('mousedown', function(){
+    if (!document.body.classList.contains('touch-device') && gameStarted && !isDead && !isTerminalOpen && !isNoteOpen && !isPaused && document.pointerLockElement !== document.body) {
+      try { var r2 = document.body.requestPointerLock(); if (r2 && r2.catch) r2.catch(function(){}); } catch (e) {}
+    }
+  });
   document.addEventListener('click', function(){
     if (!document.body.classList.contains('touch-device') && gameStarted && !isDead && !isTerminalOpen && !isNoteOpen && !isPaused && document.pointerLockElement !== document.body) {
       try {
@@ -2459,6 +2465,8 @@ function setupControls(){
     }
   });
   var lastMouseX = null, lastMouseY = null;
+  document.addEventListener('mouseleave', function(){ mouseEdgeX = 0; mouseEdgeY = 0; });
+  document.addEventListener('pointerlockchange', function(){ mouseEdgeX = 0; mouseEdgeY = 0; });
   document.addEventListener('mousemove', function(e){
     var active = !document.body.classList.contains('touch-device') && !(renderer && renderer.xr && renderer.xr.isPresenting) && !isDead && gameStarted && !isTerminalOpen && !isNoteOpen && !isPaused;
     if (!active) { lastMouseX = e.clientX; lastMouseY = e.clientY; return; }
@@ -2466,8 +2474,14 @@ function setupControls(){
     var dx = locked ? (e.movementX || 0) : (lastMouseX === null ? 0 : e.clientX - lastMouseX);
     var dy = locked ? (e.movementY || 0) : (lastMouseY === null ? 0 : e.clientY - lastMouseY);
     lastMouseX = e.clientX; lastMouseY = e.clientY;
-    // If pointer lock is unavailable, moving the mouse still turns the camera.
-    if (!locked && e.buttons !== 0) return;
+    // Without pointer lock the cursor hits the screen edge and stops turning, so holding the cursor
+    // near an edge keeps turning the camera (applied every frame in updatePlayer).
+    if (locked) { mouseEdgeX = 0; mouseEdgeY = 0; }
+    else {
+      var nx = e.clientX / Math.max(1, window.innerWidth), ny = e.clientY / Math.max(1, window.innerHeight);
+      mouseEdgeX = nx < 0.07 ? -(0.07 - nx) / 0.07 : (nx > 0.93 ? (nx - 0.93) / 0.07 : 0);
+      mouseEdgeY = ny < 0.05 ? -(0.05 - ny) / 0.05 : (ny > 0.95 ? (ny - 0.95) / 0.05 : 0);
+    }
     camera.rotation.order = 'YXZ';
     camera.rotation.y -= dx * 0.0022 * settings.sens;
     camera.rotation.x -= dy * 0.0022 * settings.sens * (settings.invertY ? -1 : 1);
@@ -2943,6 +2957,10 @@ function updatePlayer(delta){
   }
   if (gameStarted && !isTerminalOpen) {
     camera.rotation.y += ((turnL ? 1 : 0) - (turnR ? 1 : 0)) * 2.0 * delta;
+    if ((mouseEdgeX || mouseEdgeY) && !document.pointerLockElement && !document.body.classList.contains('touch-device')) {
+      camera.rotation.y -= mouseEdgeX * 2.4 * delta * settings.sens;
+      camera.rotation.x = Math.max(-1.5, Math.min(1.5, camera.rotation.x - mouseEdgeY * 1.6 * delta * settings.sens * (settings.invertY ? -1 : 1)));
+    }
     camera.rotation.x = Math.max(-1.5, Math.min(1.5, camera.rotation.x + ((lookU ? 1 : 0) - (lookD ? 1 : 0)) * 1.5 * delta));
   }
 
@@ -4069,4 +4087,3 @@ function xmasMusicBox(bus){
 </script>
 </body>
 </html>
-
