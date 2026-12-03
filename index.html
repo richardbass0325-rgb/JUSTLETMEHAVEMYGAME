@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
 <title>BLACKWOOD HORROR: BLACK CHRISTMAS</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
@@ -434,6 +437,125 @@ body.touch-device .controls-grid{grid-template-columns:1fr 1fr}
 .warn-text{color:#e8e2da;font-size:clamp(13px,2.2vw,20px);letter-spacing:.14em;line-height:1.9;margin-top:18px;max-width:700px}
 .warn-skip{position:absolute;bottom:5%;color:#6a5a5a;font-size:11px;letter-spacing:.3em}
 </style>
+
+<style id="mobile-fix">
+/* ===================== MOBILE FIXES ===================== */
+html,body{height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0}
+/* iOS will not let you type in an input whose user-select is none */
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text}
+#game-container{height:100%;height:100dvh}
+#canvas-container canvas{display:block;width:100%!important;height:100%!important}
+#xmas-menu-canvas{position:fixed!important}
+body.no-fs #fullscreen-btn{display:none!important}
+body.modal-open #mobile-controls{display:none!important}
+.s-select{font-size:16px}
+
+/* Menus: scroll instead of clipping when the screen is short */
+.full-screen-menu{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+.full-screen-menu>:first-child{margin-top:auto}
+.full-screen-menu>:last-child{margin-bottom:auto}
+#title-screen.title-screen-horror{justify-content:flex-start}
+#pause-screen,#gameover-screen{overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+#pause-screen>:first-child,#gameover-screen>:first-child{margin-top:auto}
+#pause-screen>:last-child,#gameover-screen>:last-child{margin-bottom:auto}
+#pause-screen .btn,#gameover-screen .btn{flex-shrink:0}
+
+/* Terminal: never taller than the screen, scrolls if it has to */
+#terminal-ui{max-height:92vh;max-height:calc(100dvh - 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* Touch layout */
+body.touch-device{--mb:54px;--mg:7px;--pad:132px;--thumb:54px}
+body.touch-device #ui-overlay{flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) 8px 8px max(10px,env(safe-area-inset-left))}
+body.touch-device .hud-panel{backdrop-filter:none;flex:0 1 auto}
+body.touch-device .hud-panel:nth-child(1){width:min(300px,36vw)}
+body.touch-device .hud-panel:nth-child(2){width:min(190px,25vw);padding:6px 8px}
+body.touch-device .meter-label span:last-child{display:none}
+body.touch-device .meter-container{margin-top:5px}
+body.touch-device .meter-container:first-child{margin-top:0}
+body.touch-device #objective{line-height:1.3}
+body.touch-device #move-pad{width:var(--pad);height:var(--pad);left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom))}
+body.touch-device #move-thumb{width:var(--thumb);height:var(--thumb)}
+body.touch-device #mobile-actions{grid-template-columns:repeat(2,calc(var(--mb) + 8px));gap:var(--mg);
+  right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom))}
+body.touch-device .mobile-action{height:var(--mb);min-width:0;padding:0 2px;font-size:9px;line-height:1.15;border-radius:12px}
+body.touch-device #touch-pause{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+  width:44px;height:44px;border-radius:50%;pointer-events:auto;font-size:13px;letter-spacing:0}
+body.touch-device #fullscreen-btn{top:max(10px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 54px);
+  padding:0;width:44px;height:44px;font-size:0;border-radius:50%}
+body.touch-device #fullscreen-btn:before{content:"\26F6";font-size:18px;line-height:42px}
+body.touch-device #stance-indicator{right:max(14px,env(safe-area-inset-right));
+  bottom:calc(max(18px,env(safe-area-inset-bottom)) + 3*var(--mb) + 2*var(--mg) + 8px)}
+body.touch-device #touch-look-hint{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:max-content;max-width:46vw;text-align:center;
+  animation:mobHintFade 1.2s ease 9s forwards}
+body.touch-device #shadow-hint{display:none}
+@keyframes mobHintFade{to{opacity:0}}
+#rotate-hint{display:none;position:absolute;left:50%;top:max(60px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);z-index:30;pointer-events:none;
+  background:rgba(0,0,0,.85);border:1px solid #8b2020;color:#fff;padding:8px 12px;font:bold 10px 'Courier New',monospace;letter-spacing:1px;text-align:center;
+  max-width:90vw;animation:mobHintFade 1.2s ease 6s forwards}
+@media (orientation:portrait){
+  body.touch-device.game-active #rotate-hint{display:block}
+  body.touch-device #ui-overlay{flex-direction:column;gap:6px;padding-right:calc(max(10px,env(safe-area-inset-right)) + 112px)}
+  body.touch-device .hud-panel:nth-child(1){width:100%;max-width:300px}
+  body.touch-device .hud-panel:nth-child(2){width:100%;max-width:200px}
+  body.touch-device{--mb:50px;--pad:124px;--thumb:50px}
+  body.touch-device #touch-look-hint{display:none}
+}
+@media (max-height:480px){
+  body.touch-device{--mb:44px;--mg:6px;--pad:112px;--thumb:46px}
+  body.touch-device .mobile-action{font-size:8.5px;border-radius:10px}
+  body.touch-device #objective{font-size:9px}
+  body.touch-device .hud-title{margin-bottom:3px}
+  body.touch-device #stance-indicator{font-size:8px;padding:4px 8px}
+}
+
+/* Short landscape screens (phones on their side) */
+@media (max-height:520px) and (orientation:landscape){
+  #title-screen.title-screen-horror{padding:10px 14px 14px}
+  #title-screen .title-content{padding-top:0}
+  #title-screen .title-header{font-size:clamp(26px,5.4vw,46px);flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .3em;margin:2px 0 4px;transform:none;animation:none;line-height:1}
+  #title-screen .title-header .title-of{font-size:12px;letter-spacing:6px}
+  #title-screen .title-blood,#title-screen .title-stamp,#title-screen .title-bottom-line,#title-screen .title-whisper,#title-screen .title-warning,#title-screen .title-footnote,#title-screen .title-kicker,#title-screen .title-sub{display:none}
+  #title-screen:after{display:none!important}
+  #title-screen .xmas-banner{font-size:12px}
+  #title-screen .title-rule{margin:8px auto 8px}
+  #title-screen .story-text{font-size:10.5px;line-height:1.5;margin-bottom:10px}
+  #title-screen .controls-grid{font-size:9px;padding:8px 10px;margin-bottom:10px;gap:6px 14px}
+  #title-screen .btn{padding:10px 16px;font-size:11px}
+  #title-screen .title-start-btn{min-width:200px}
+  .menu-box{padding:12px 14px}
+  #pause-screen{gap:8px;padding:12px}
+  #pause-screen .pause-title{font-size:30px;margin-bottom:0;letter-spacing:5px}
+  #pause-screen .pause-sub{margin-bottom:4px}
+  #pause-screen .btn{padding:10px 24px;min-width:220px}
+  #settings-screen{padding:10px}
+  #settings-screen .title-header{font-size:22px!important;margin:0 0 6px}
+  #settings-screen .menu-box{padding:12px 16px}
+  .set-row{margin-bottom:8px}
+  #gameover-screen{padding:10px}
+  .death-title{font-size:26px;margin-bottom:6px}
+  .death-sub{margin-bottom:12px}
+  #terminal-ui{padding:10px;width:min(680px,96vw)}
+  #terminal-ui .crt-body{grid-template-columns:1.2fr 1fr!important;gap:10px}
+  #terminal-ui .cam-monitor{height:112px}
+  #terminal-ui .crt-header{margin-bottom:6px;padding-bottom:4px;font-size:11px}
+  #terminal-ui .terminal-btn{padding:8px;margin-bottom:4px}
+  #terminal-ui input[type=text]{padding:6px;font-size:18px}
+  #terminal-ui .code-input-group{margin:4px 0}
+  .note-hand{width:min(94vw,560px);height:88vh;height:88dvh;bottom:-3%}
+  .note-paper{padding:18px 20px}
+  .note-paper:before{margin-bottom:10px;padding-bottom:6px}
+  #note-title{margin-bottom:10px}
+  .note-stamp,#note-hint{display:none}
+  #note-close{top:8px;right:max(8px,env(safe-area-inset-right));padding:10px 12px}
+  #elevator-story-screen{padding:16px;font-size:clamp(13px,2.4vw,20px);line-height:1.5}
+}
+@media (max-width:480px){
+  #terminal-ui{padding:12px}
+  #note-close{top:10px;right:10px;font-size:10px;padding:10px 12px}
+}
+</style>
 </head>
 <body>
 <div id="game-container">
@@ -462,17 +584,18 @@ body.touch-device .controls-grid{grid-template-columns:1fr 1fr}
   <div id="crosshair"></div>
   <div id="mobile-controls" aria-label="Mobile game controls">
     <div id="move-pad" aria-label="Move joystick"><div id="move-thumb"></div></div>
-    <div id="touch-look-hint">DRAG RIGHT SIDE TO LOOK</div>
+    <div id="touch-look-hint">DRAG ANYWHERE TO LOOK · PUSH STICK TO THE EDGE TO SPRINT</div>
+    <button class="mobile-action" id="touch-pause" type="button" aria-label="Pause">&#10074;&#10074;</button>
     <div id="mobile-actions">
-      <button class="mobile-action" id="touch-vault">JUMP / VAULT</button>
-      <button class="mobile-action" id="touch-interact">INTERACT</button>
-      <button class="mobile-action" id="touch-sprint">SPRINT</button>
-      <button class="mobile-action" id="touch-crouch">CROUCH</button>
-      <button class="mobile-action" id="touch-flashlight">HOLD LIGHT</button>
-      <button class="mobile-action" id="touch-throw">THROW ORNAMENT</button>
-      <button class="mobile-action" id="touch-pause">PAUSE</button>
+      <button class="mobile-action" id="touch-flashlight" type="button">CRANK LIGHT</button>
+      <button class="mobile-action" id="touch-throw" type="button">THROW</button>
+      <button class="mobile-action" id="touch-crouch" type="button">CROUCH</button>
+      <button class="mobile-action" id="touch-sprint" type="button">SPRINT</button>
+      <button class="mobile-action" id="touch-vault" type="button">JUMP</button>
+      <button class="mobile-action" id="touch-interact" type="button">INTERACT</button>
     </div>
   </div>
+  <div id="rotate-hint">&#8635; TURN YOUR PHONE SIDEWAYS FOR A BETTER VIEW</div>
   <div id="interaction-msg">PRESS [E] TO INTERACT</div>
   <div id="shadow-hint" style="position:absolute;left:50%;top:calc(50% + 28px);transform:translateX(-50%);color:#d7d0c5;font:10px monospace;letter-spacing:2px;text-shadow:0 1px 5px #000;pointer-events:none;z-index:6">G / THROW: HURL A GLASS ORNAMENT</div>
   <div id="stance-indicator">STANCE: WALKING</div>
@@ -567,7 +690,7 @@ body.touch-device .controls-grid{grid-template-columns:1fr 1fr}
           <div style="font-size:11px;color:#88cc99;margin-bottom:4px;">ELEVATOR SHAFT 01 CODE:</div>
           <div id="term-hint" style="font-size:11px;color:#ffcc00;margin-bottom:4px;">DIGITS: ? ? ?</div>
           <div class="code-input-group">
-            <input type="text" id="term-input" maxlength="5" placeholder="00000" autocomplete="off">
+            <input type="text" id="term-input" maxlength="5" placeholder="00000" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go">
           </div>
           <button class="terminal-btn" onclick="submitTerminalCode()">ENTER CODE</button>
           <button class="terminal-btn" style="background:transparent;color:#888;border:1px solid #444;" onclick="closeTerminal()">EXIT TERMINAL</button>
@@ -594,7 +717,7 @@ body.touch-device .controls-grid{grid-template-columns:1fr 1fr}
       <label class="set-row">VOLUME <span id="v-vol"></span><input type="range" id="s-vol" min="0" max="1" step="0.05" value="1" oninput="applySettings()"></label>
       <label class="set-row">FIELD OF VIEW <span id="v-fov"></span><input type="range" id="s-fov" min="60" max="100" step="1" value="75" oninput="applySettings()"></label>
       <label class="set-row">BRIGHTNESS <span id="v-bright"></span><input type="range" id="s-bright" min="0.6" max="2.5" step="0.05" value="1.25" oninput="applySettings()"></label>
-      <label class="set-row">GRAPHICS <select id="s-quality" onchange="userQuality=true;setQuality(+this.value)" style="width:100%;margin-top:6px;background:#111;color:#fff;border:1px solid #444;padding:6px"><option value="2">HIGH</option><option value="1">MEDIUM (no shadows)</option><option value="0">LOW (fastest)</option><option value="-1">SCHOOL CHROMEBOOK EDITION (smoothest)</option></select></label>
+      <label class="set-row">GRAPHICS <select id="s-quality" class="s-select" onchange="userQuality=true;setQuality(+this.value)" style="width:100%;margin-top:6px;background:#111;color:#fff;border:1px solid #444;padding:6px"><option value="2">HIGH</option><option value="1">MEDIUM (no shadows)</option><option value="0">LOW (fastest)</option><option value="-1">SCHOOL CHROMEBOOK EDITION (smoothest)</option></select></label>
       <label class="set-row"><input type="checkbox" id="s-invert" onchange="applySettings()"> INVERT MOUSE Y</label>
       <div style="text-align:center"><button class="btn" id="settings-back" onclick="closeSettings()">BACK</button></div>
     </div>
@@ -1293,10 +1416,13 @@ function buildLevelMap(){
   // stairs rise through it instead of the floor slicing across the treads.
   var loftTex=floorTex.clone(); loftTex.needsUpdate=true; loftTex.repeat.set(.5,.5);
   var loftShape=new THREE.Shape();
+  // Loft footprint = world x 3..27, z -27..-3. The mesh is rotated -90deg about X, which maps shape-y to world -z,
+  // so the shape coordinates below use +y. (With -y the plate landed at z +3..+27, leaving the real loft with no floor.)
   // Correct the loft footprint to match its perimeter walls (x=3..27, z=-27..-3).
   // The previous positive-z polygon left the entire enclosed archive floating over a void.
-  [[3,-27],[27,-27],[27,-3],[17.5,-3],[17.5,-15],[12.5,-15],[12.5,-3],[3,-3]].forEach(function(pt,i){ if(i===0) loftShape.moveTo(pt[0],pt[1]); else loftShape.lineTo(pt[0],pt[1]); });
-  loftShape.lineTo(3,3);
+  [[3,27],[27,27],[27,3],[17.5,3],[17.5,15],[12.5,15],[12.5,3],[3,3]].forEach(function(pt,i){ if(i===0) loftShape.moveTo(pt[0],pt[1]); else loftShape.lineTo(pt[0],pt[1]); });
+  // Close the concave outline directly at its first point. Extending it to z=3
+  // created an unintended triangular strip and made the loft footprint inconsistent.
   var upperFloor=new THREE.Mesh(new THREE.ShapeGeometry(loftShape),new THREE.MeshStandardMaterial({map:loftTex,roughness:.92,side:THREE.DoubleSide}));
   upperFloor.rotation.x=-Math.PI/2; upperFloor.position.y=7.2; upperFloor.receiveShadow=true; scene.add(upperFloor);
   // Enclose the second-floor archive with real wall colliders. The stairway rises into the room,
@@ -2345,7 +2471,7 @@ function setupControls(){
     camera.rotation.order = 'YXZ';
     camera.rotation.y -= dx * 0.0022 * settings.sens;
     camera.rotation.x -= dy * 0.0022 * settings.sens * (settings.invertY ? -1 : 1);
-    camera.rotation.x = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, camera.rotation.x));
+    camera.rotation.x = Math.max(-1.50, Math.min(1.50, camera.rotation.x));
   });
 }
 function updateStanceUI(){
@@ -2387,16 +2513,20 @@ function breakWindowGlass(w){
   return true;
 }
 function vaultThroughWindow(w){
-  if(!w || isVaulting) return;
+  if(!w || isVaulting || !camera || !w.position || !w.normal) return;
+  var normal = w.normal.clone();
+  normal.y = 0;
+  if (normal.lengthSq() < 0.0001) return;
+  normal.normalize();
   var firstBreak=breakWindowGlass(w);
   var rel=camera.position.clone().sub(w.position);rel.y=0;
-  var relN=rel.dot(w.normal);var side=relN>=0?-1:1;
+  var relN=rel.dot(normal);var side=relN>=0?-1:1;
   isVaulting=true;vaultProgress=0;vaultStartPos=camera.position.clone();
-  // Snap to the centreline of the actual window opening before crossing. The old
-  // camera-relative endpoint could leave the player beside the opening and inside
-  // the perpendicular end wall on the upstairs landing.
-  vaultEndPos.copy(w.position).addScaledVector(w.normal,side*2.15);
-  vaultEndPos.y=(vrSessionActive()?0:(isCrouching?CROUCH_HEIGHT:STAND_HEIGHT)) + (w.floorY || 0);
+  // Cross the centre of the opening, then settle at the correct floor height.
+  vaultEndPos.copy(w.position).addScaledVector(normal,side*2.15);
+  vaultEndPos.y=(vrSessionActive()?0:(isCrouching?CROUCH_HEIGHT:STAND_HEIGHT)) + (Number(w.floorY) || 0);
+  playerVelocityY=0;
+  isGrounded=false;
   playVaultSound();
   if(firstBreak){
     // The first shatter is a loud event: the Warden is drawn to the broken window.
@@ -2562,10 +2692,13 @@ function openTerminal(){
   try { document.exitPointerLock(); } catch(e) {}
   document.getElementById('terminal-ui').style.display = 'block';
   document.getElementById('term-hint').innerText = 'RECOVERED DIGITS: ' + codeDigits.join(' ');
-  document.getElementById('term-input').focus();
+  document.body.classList.add('modal-open');
+  if(!document.body.classList.contains('touch-device'))document.getElementById('term-input').focus();
 }
 function closeTerminal(){
   isTerminalOpen = false;
+  document.body.classList.remove('modal-open');
+  try{document.getElementById('term-input').blur();}catch(e){}
   document.getElementById('terminal-ui').style.display = 'none';
   try {
     var r = document.body.requestPointerLock();
@@ -2775,7 +2908,10 @@ function getWalkableFloorHeight(x,z,referenceY){
     if(referenceY>=ramp+0.6) return ramp;
   }
   // The archive loft spans the actual walled rectangle, and only players already at loft height can use it.
-  if(x>=2.3 && x<=27.7 && z<=-2.3 && z>=-27.7 && referenceY>4.5) return 7.2;
+  if(x>=3 && x<=27 && z<=-3 && z>=-27 && referenceY>4.5) {
+    // The stairwell is the only cut-out in the loft plate.
+    if (!(x>12.5 && x<17.5 && z>-15 && z<-3)) return 7.2;
+  }
   return 0;
 }
 function updatePlayer(delta){
@@ -2785,12 +2921,23 @@ function updatePlayer(delta){
     return;
   }
   if (isVaulting) {
-    vaultProgress += delta * 2.5;
-    camera.position.lerpVectors(vaultStartPos, vaultEndPos, vaultProgress);
-    camera.position.y += Math.sin(vaultProgress * Math.PI) * 0.4;
-    if (vaultProgress >= 1.0) {
+    // Keep the vault animation bounded even after a slow frame/tab switch.
+    // An unbounded lerp could extrapolate the camera beyond the window and appear frozen.
+    var vaultStep = Math.min(Math.max(delta || 0, 0), 0.05);
+    vaultProgress = Math.min(1, Math.max(0, vaultProgress + vaultStep * 2.5));
+    if (!vaultStartPos || !vaultEndPos ||
+        !Number.isFinite(vaultEndPos.x) || !Number.isFinite(vaultEndPos.y) || !Number.isFinite(vaultEndPos.z)) {
       isVaulting = false;
-      camera.position.copy(vaultEndPos);
+      if (vaultStartPos) camera.position.copy(vaultStartPos);
+    } else {
+      camera.position.lerpVectors(vaultStartPos, vaultEndPos, vaultProgress);
+      camera.position.y += Math.sin(vaultProgress * Math.PI) * 0.4;
+      if (vaultProgress >= 1) {
+        isVaulting = false;
+        camera.position.copy(vaultEndPos);
+        playerVelocityY = 0;
+        isGrounded = true;
+      }
     }
     return;
   }
@@ -3416,6 +3563,13 @@ function isTouchFirstDevice(){
   var coarse=false;try{coarse=window.matchMedia('(pointer: coarse)').matches;}catch(e){}
   return ua || (navigator.maxTouchPoints>0 && coarse);
 }
+var mobSprintBtn=false, mobStickSprint=false;
+function mobApplySprint(){
+  var held=mobSprintBtn||mobStickSprint;
+  isSprinting=!!(held&&gameStarted&&!isDead&&!isPaused&&stamina>5);
+  if(isSprinting)isCrouching=false;
+  try{updateStanceUI();}catch(e){}
+}
 function setMobileMoveFromStick(dx,dy){
   var dead=0.22, nx=dx/48, ny=dy/48;
   moveForward=ny < -dead; moveBackward=ny > dead; moveLeft=nx < -dead; moveRight=nx > dead;
@@ -3433,14 +3587,14 @@ function setupMobileControls(){
   if(pad){
     pad.addEventListener('pointerdown',function(e){if(!document.body.classList.contains('touch-device'))return; e.preventDefault();stickId=e.pointerId;pad.setPointerCapture(e.pointerId);var r=pad.getBoundingClientRect();centerX=r.left+r.width/2;centerY=r.top+r.height/2;moveStick(e.clientX,e.clientY);});
     pad.addEventListener('pointermove',function(e){if(e.pointerId===stickId){e.preventDefault();moveStick(e.clientX,e.clientY);}});
-    function releaseStick(e){if(stickId!==null && (!e || e.pointerId===stickId)){stickId=null;moveForward=moveBackward=moveLeft=moveRight=false;thumb.style.transform='translate(-50%,-50%)';}}
+    function releaseStick(e){if(stickId!==null && (!e || e.pointerId===stickId)){stickId=null;moveForward=moveBackward=moveLeft=moveRight=false;mobStickSprint=false;mobApplySprint();thumb.style.transform='translate(-50%,-50%)';}}
     pad.addEventListener('pointerup',releaseStick);pad.addEventListener('pointercancel',releaseStick);pad.addEventListener('lostpointercapture',releaseStick);
   }
-  function moveStick(x,y){var dx=x-centerX,dy=y-centerY,lim=39,len=Math.sqrt(dx*dx+dy*dy);if(len>lim){dx=dx/len*lim;dy=dy/len*lim;}thumb.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';setMobileMoveFromStick(dx,dy);}
+  function moveStick(x,y){var pr=pad.getBoundingClientRect(),lim=Math.max(20,pr.width/2-thumb.offsetWidth/2),dx=x-centerX,dy=y-centerY,len=Math.sqrt(dx*dx+dy*dy);var fwd=len>0?(-dy/len):0;mobStickSprint=(len>lim*1.2&&fwd>0.5);if(len>lim){dx=dx/len*lim;dy=dy/len*lim;}thumb.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';setMobileMoveFromStick(dx/lim*48,dy/lim*48);mobApplySprint();}
   function bindButton(id,down,up){var el=document.getElementById(id);if(!el)return;el.addEventListener('pointerdown',function(e){if(!document.body.classList.contains('touch-device'))return;e.preventDefault();el.classList.add('active');if(down)down(e);});var release=function(e){el.classList.remove('active');if(up)up(e);};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release);}
   bindButton('touch-vault',function(){if(gameStarted&&!isNoteOpen&&!isTerminalOpen&&!isPaused)checkOrTriggerVault();});
   bindButton('touch-interact',function(){if(gameStarted&&!isPaused){handleInteraction();}});
-  bindButton('touch-sprint',function(){if(gameStarted){isSprinting=true;isCrouching=false;updateStanceUI();}},function(){isSprinting=false;updateStanceUI();});
+  bindButton('touch-sprint',function(){mobSprintBtn=true;mobApplySprint();},function(){mobSprintBtn=false;mobApplySprint();});
   bindButton('touch-crouch',function(){isCrouching=!isCrouching;if(isCrouching)isSprinting=false;updateStanceUI();});
   bindButton('touch-flashlight',function(){if(gameStarted){isCranking=true;alertMonsterToNoise(camera.position,20);}},function(){isCranking=false;});
   bindButton('touch-throw',function(){if(gameStarted&&!isPaused&&!isDead)throwHarvestGourd();});
@@ -3449,12 +3603,41 @@ function setupMobileControls(){
   var canvasArea=document.getElementById('canvas-container');
   if(canvasArea){
     canvasArea.addEventListener('pointerdown',function(e){if(!document.body.classList.contains('touch-device')||e.pointerType!=='touch'||!gameStarted||isPaused||isNoteOpen||isTerminalOpen)return;touchLookPointer=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;try{canvasArea.setPointerCapture(e.pointerId);}catch(err){}});
-    canvasArea.addEventListener('pointermove',function(e){if(e.pointerId!==touchLookPointer||!camera)return;e.preventDefault();var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;camera.rotation.y-=dx*.0055*settings.sens;camera.rotation.x-=dy*.0055*settings.sens*(settings.invertY?-1:1);camera.rotation.x=Math.max(-Math.PI/2.3,Math.min(Math.PI/2.3,camera.rotation.x));});
+    canvasArea.addEventListener('pointermove',function(e){if(e.pointerId!==touchLookPointer||!camera)return;e.preventDefault();var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;camera.rotation.y-=dx*.0055*settings.sens;camera.rotation.x-=dy*.0055*settings.sens*(settings.invertY?-1:1);camera.rotation.x=Math.max(-1.50,Math.min(1.50,camera.rotation.x));});
     var stopLook=function(e){if(!e||e.pointerId===touchLookPointer)touchLookPointer=null;};canvasArea.addEventListener('pointerup',stopLook);canvasArea.addEventListener('pointercancel',stopLook);canvasArea.addEventListener('lostpointercapture',stopLook);
   }
   window.addEventListener('blur',function(){if(document.body.classList.contains('touch-device')){moveForward=moveBackward=moveLeft=moveRight=false;isSprinting=false;isCranking=false;}});
 }
 
+function mobileExtras(){
+  // Works on every device: Enter submits the terminal code.
+  var ti=document.getElementById('term-input');
+  if(ti)ti.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitTerminalCode();ti.blur();}});
+  var de=document.documentElement;
+  if(!(de.requestFullscreen||de.webkitRequestFullscreen))document.body.classList.add('no-fs');
+  if(!document.body.classList.contains('touch-device'))return;
+  var set=function(sel,txt){var el=document.querySelector(sel);if(el)el.textContent=txt;};
+  set('.warn-skip','TAP TO CONTINUE');
+  set('#note-close','CLOSE NOTE');
+  set('#note-hint','HOLDING DOCUMENT \u2022 TAP CLOSE TO LOWER IT');
+  var rows=document.querySelectorAll('#settings-screen .set-row');
+  if(rows[0]&&rows[0].firstChild)rows[0].firstChild.nodeValue='LOOK SENSITIVITY ';
+  if(rows[4]&&rows[4].lastChild)rows[4].lastChild.nodeValue=' INVERT LOOK Y';
+  var subs=document.querySelectorAll('.pause-sub');
+  if(subs.length>1)subs[subs.length-1].style.display='none';
+  var cg=document.querySelector('.controls-grid');
+  if(cg)cg.innerHTML='<div><span>LEFT STICK</span> MOVE</div><div><span>DRAG SCREEN</span> LOOK</div><div><span>STICK TO EDGE</span> SPRINT (LOUD)</div><div><span>CROUCH</span> MOVE QUIETLY</div><div><span>JUMP</span> VAULT / BREAK WINDOWS</div><div><span>INTERACT</span> READ NOTES / USE THINGS</div><div><span>CRANK LIGHT</span> HOLD TO RECHARGE</div><div><span>THROW</span> DISTRACT THE WARDEN</div>';
+  // Lock to landscape once fullscreen is available (Android).
+  document.addEventListener('fullscreenchange',function(){
+    try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){});}catch(e){}
+  });
+  window.addEventListener('orientationchange',function(){setTimeout(function(){try{onWindowResize();}catch(e){}},350);});
+  // Calls, app switching, locking the phone: pause instead of dying.
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&gameStarted&&!isDead&&!isPaused)togglePause(true);});
+  // Block pinch-zoom and long-press menus.
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();});});
+  document.addEventListener('contextmenu',function(e){e.preventDefault();});
+}
 /* WebXR VR mode: headset look + left-stick movement + controller actions. */
 var vrButtonsPrev = {};
 var vrSprintToggle = false;
@@ -3557,6 +3740,7 @@ function startGame(){
   stopMenuMusic();
   gameStarted = true;
   document.body.classList.add('game-active');
+  if(document.body.classList.contains('touch-device') && !userQuality && quality>1){ try{setQuality(1);}catch(e){} }
   title.style.display = 'none';
   document.getElementById('settings-screen').style.display = 'none';
   var pauseMenu=document.getElementById('pause-screen'); if(pauseMenu) pauseMenu.style.display='none';
@@ -3609,7 +3793,7 @@ function setQuality(q){
   }
   if(flashlight) flashlight.castShadow=q>1;
   if(alarmLight) alarmLight.castShadow=false;
-  var qualitySelect=get('s-quality');
+  var qualitySelect=document.getElementById('s-quality');
   if(qualitySelect && +qualitySelect.value!==q) qualitySelect.value=String(q);
 }
 function onWindowResize(){
@@ -3672,6 +3856,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var titleScreen=document.getElementById('title-screen');
   if(titleScreen) titleScreen.addEventListener('pointerdown',function(){ if(!gameStarted) { initAudio(); startMenuMusic(); var b=document.getElementById('menu-music-btn'); if(b){b.textContent='♫ HORROR MUSIC ON';b.setAttribute('aria-pressed','true');} } });
   setupMobileControls();
+  mobileExtras();
   checkVRSupport();
   document.getElementById('ui-overlay').style.display='none';
   document.getElementById('crosshair').style.display='none';
