@@ -314,6 +314,9 @@ input[type=text]{background:#000;border:1px solid #00ff66;color:#00ff66;font-fam
 .mobile-action:active,.mobile-action.active{background:rgba(130,0,0,.88);border-color:#ff4a4a;transform:scale(.96)}
 body.touch-device #mobile-controls{display:block}
 body.touch-device #canvas-container{cursor:default;touch-action:none}
+body.touch-device.game-active,body.touch-device.game-active html{touch-action:none}
+html:has(body.touch-device.game-active){touch-action:none;overscroll-behavior:none}
+
 body.touch-device #ui-overlay{padding:10px;}
 body.touch-device .hud-panel{padding:8px 10px;max-width:min(300px,65vw)}
 body.touch-device .hud-title{font-size:10px;letter-spacing:1px}
@@ -3599,9 +3602,27 @@ function setupMobileControls(){
   // Touch-drag camera look only starts on the game canvas, not on buttons or joystick.
   var canvasArea=document.getElementById('canvas-container');
   if(canvasArea){
-    canvasArea.addEventListener('pointerdown',function(e){if(!document.body.classList.contains('touch-device')||e.pointerType!=='touch'||!gameStarted||isPaused||isNoteOpen||isTerminalOpen)return;touchLookPointer=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;try{canvasArea.setPointerCapture(e.pointerId);}catch(err){}});
-    canvasArea.addEventListener('pointermove',function(e){if(e.pointerId!==touchLookPointer||!camera)return;e.preventDefault();var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;camera.rotation.y-=dx*.009*settings.sens;camera.rotation.x-=dy*.009*settings.sens*(settings.invertY?-1:1);camera.rotation.x=Math.max(-1.50,Math.min(1.50,camera.rotation.x));});
-    var stopLook=function(e){if(!e||e.pointerId===touchLookPointer)touchLookPointer=null;};canvasArea.addEventListener('pointerup',stopLook);canvasArea.addEventListener('pointercancel',stopLook);canvasArea.addEventListener('lostpointercapture',stopLook);
+    // Look control: listens on the whole window so a drag can start anywhere that is not a button/stick,
+    // keeps tracking after the finger leaves the canvas, and recovers if a pointer-up was ever missed.
+    var lookLastMove=0;
+    function lookBlocked(t){return !!(t&&t.closest&&t.closest('button,input,select,textarea,#move-pad,#touch-pause,#fullscreen-btn,#note-reader,#terminal-ui,#pause-screen,#gameover-screen,.full-screen-menu'));}
+    window.addEventListener('pointerdown',function(e){
+      if(!document.body.classList.contains('touch-device')||e.pointerType==='mouse'||!gameStarted||isPaused||isNoteOpen||isTerminalOpen||isDead)return;
+      if(lookBlocked(e.target))return;
+      if(touchLookPointer!==null&&(performance.now()-lookLastMove)<500)return;
+      touchLookPointer=e.pointerId;touchLookX=e.clientX;touchLookY=e.clientY;lookLastMove=performance.now();
+    },{capture:true,passive:true});
+    window.addEventListener('pointermove',function(e){
+      if(e.pointerId!==touchLookPointer||!camera)return;
+      e.preventDefault();
+      var dx=e.clientX-touchLookX,dy=e.clientY-touchLookY;touchLookX=e.clientX;touchLookY=e.clientY;lookLastMove=performance.now();
+      camera.rotation.order='YXZ';
+      camera.rotation.y-=dx*.009*settings.sens;
+      camera.rotation.x-=dy*.009*settings.sens*(settings.invertY?-1:1);
+      camera.rotation.x=Math.max(-1.50,Math.min(1.50,camera.rotation.x));
+    },{capture:true,passive:false});
+    var stopLook=function(e){if(!e||e.pointerId===touchLookPointer)touchLookPointer=null;};
+    window.addEventListener('pointerup',stopLook,true);window.addEventListener('pointercancel',stopLook,true);
   }
   window.addEventListener('blur',function(){if(document.body.classList.contains('touch-device')){moveForward=moveBackward=moveLeft=moveRight=false;isSprinting=false;isCranking=false;}});
 }
@@ -4048,3 +4069,4 @@ function xmasMusicBox(bus){
 </script>
 </body>
 </html>
+
